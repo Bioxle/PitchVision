@@ -52,10 +52,25 @@ def transform_point(point, H):
     return world_vec[0]/world_vec[2], world_vec[1]/world_vec[2]
 
 
-image_points = [(200, 100), (800, 100), (1000, 600), (50, 600)]
-pitch_points = [(0, 0), (105, 0), (105, 68), (0, 68)]
+# SUMMARY: error validator
+def validate_homography(image_points, pitch_points, H):
+    if len(image_points) != len(pitch_points) or len(pitch_points) == 0:
+        raise ValueError("Point lists must have equal, nonzero lengths")
 
-H = compute_homography(image_points, pitch_points)
-print(H)
+    Cumu_error = 0
+    for img_pt, pitch_pt in zip(image_points, pitch_points):
+        predicted = transform_point(img_pt, H)
+        real = pitch_pt
+        Cumu_error += np.linalg.norm(np.array(predicted) - np.array(real))
 
-print(transform_point((800, 100), H))
+    return Cumu_error/len(pitch_points)
+
+
+# SUMMARY: transforms a list of bounded boxes to real world positions
+def project_players(bboxes, H):
+    worldPos = []
+    for bbox in bboxes:
+        screenPos = get_ground_point(bbox)
+        worldPos.append(transform_point(screenPos, H))
+
+    return worldPos
