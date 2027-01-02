@@ -18,8 +18,9 @@ def draw_pitch(players):
     circle = Circle((52.5, 34), 9.15, fill=False, edgecolor="green")
     ax.add_patch(circle)
 
-    for x, y in players:
+    for i, (x, y) in enumerate(players):
         ax.scatter(x, y)
+        ax.text(x + 0.5, y + 0.5, str(i + 1))
 
     ax.add_patch(outline)
 
